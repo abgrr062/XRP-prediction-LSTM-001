@@ -1,0 +1,66 @@
+
+Title: Complete, production-grade upgrade for XRP prediction system
+
+Context:
+You have been provided a codebase (XRP-prediction-LSTM-000-feature-optimize-apis-2) that implements an LSTM-based forecasting pipeline for XRP. The project contains modules for data ingestion, feature synthesis, model training (LSTM), execution/prediction, and higher-level "intelligence" components (causal engine, regime detection, meta-learning). It is a research/alpha-quality project and requires a full end-to-end production hardening, testing, optimization, and documentation so it can be run reliably in live market conditions.
+
+Primary goals (ranked):
+1. Make the system runnable end-to-end from raw market data to consistent model predictions with reproducible results.
+2. Replace or optimize heavy LSTM training for low-latency, resource-constrained environments (target: run on Google Colab and standard laptops) while keeping or improving model accuracy and reliability.
+3. Harden data pipelines, add robust validation, observability, automated tests, and create a production-ready packaging (Dockerfile, requirements, run scripts, and CI config).
+4. Ensure safe, auditable, and documented use of public APIs and credentials; do NOT enable or implement any live trading/execution logic — keep this strictly analysis/forecasting only.
+5. Deliver clear developer and operator documentation and a final checklist of remaining tasks and technical tradeoffs.
+
+Deliverables:
+- A fully updated repository zip containing:
+  - requirements.txt with pinned versions for all Python packages necessary to run training and inference.
+  - Dockerfile and docker-compose.yml (if appropriate) to run training and inference reproducibly.
+  - A concise README.md with quickstart steps: how to set up, run data fetch, train, evaluate, and run inference locally and inside Docker.
+  - A clear `run/` folder with scripts:
+    - `run_fetch.py` — fetch historical data using only public APIs (document rate limits and API keys handling via environment variables).
+    - `run_train.py` — train model with checkpoints and deterministic seeding, saving model artifacts under `models/` with versioning metadata.
+    - `run_infer.py` — run inference on new data, output CSV/JSON with timestamps, predicted values, and prediction confidence/uncertainty.
+  - Tests: unit tests for critical components (data ingestion, feature creation, model forward pass, predictor API) and at least one integration test that runs a short training+inference cycle using a small sample dataset.
+  - A `configs/` folder with example YAML configs for experiment settings (data sources, features, model hyperparameters, training schedule).
+  - Model improvements options implemented or demonstrated:
+    - Provide at least two model options: optimized LSTM (smaller, quantized, or truncated sequences) and a faster alternative (1D CNN, TCN, or small Transformer) with comparable evaluation metrics on holdout data.
+    - Add an option to export the trained model to ONNX for faster inference where appropriate.
+  - Observability and safety:
+    - Logging, structured logs (JSON), and a simple metrics exporter (Prometheus textfile or plain CSV) that records latency, throughput, and model prediction distribution.
+    - Data validation: checks for missing data, stale timestamps, and schema drift with clear failure modes.
+  - CI/CD artifacts: a simple GitHub Actions workflow that runs tests and linting on pushes and builds a Docker image on tagged releases.
+  - A documented checklist of tradeoffs, known limitations, and recommended next steps for production deployment (monitoring, retraining schedule, drift detection, resource sizing).
+
+Technical requirements & constraints:
+- Use only public APIs for market/historical data (e.g., Binance, Coinbase, or other public endpoints). Document any rate limits and how to handle them.
+- Do NOT implement or enable any automatic trading or order execution. The system is forecasting-only.
+- Keep GPU optional: training should run on CPU but provide instructions to use GPU if available. Ensure models can be trained and used on Google Colab with reasonable memory/compute budgets.
+- Prefer lightweight libraries and avoid heavy monolithic frameworks unless necessary. Use PyTorch or TensorFlow (your choice) but prefer PyTorch if ease of exporting to ONNX is desired.
+- Pin dependency versions in requirements.txt to ensure reproducibility.
+- Ensure code follows a modular and testable structure; avoid global state and implicit side effects.
+
+Acceptance criteria (how I will verify):
+1. I can run `python run_fetch.py --config configs/sample.yaml` to fetch a small historical sample (no paid API keys), then run `python run_train.py --config configs/sample.yaml --epochs 2` to train a model and produce a `models/` artifact, then run `python run_infer.py --config configs/sample.yaml` and get a `predictions.csv` with timestamped predictions.
+2. Unit tests pass on GitHub Actions and the Docker image is buildable via the provided Dockerfile.
+3. Repo includes a clear README and the PROMPT_ENGLISH.txt you were given remains included and updated showing what you changed.
+4. The alternative faster model demonstrates similar or better validation error (show numbers) and inference time measured on CPU (provide benchmark script `bench/bench_infer.py` that times inference over a fixed input batch).
+
+Priority tasks (what to do first):
+1. Provide requirements.txt and add deterministic seeds and reproducibility patterns.
+2. Add basic data fetching and a small sample dataset in `data/sample/` to make CI fast and deterministic.
+3. Implement run scripts (fetch, train, infer) and unit tests for ingestion and model I/O.
+4. Implement lightweight model alternative (TCN or 1D-CNN) and a small evaluation harness.
+5. Add Dockerfile and CI for tests and linting.
+
+Notes & pointers for the maintainer (me):
+- Preserve the original code and structure but make small, well-documented modifications. Use feature flags or config options rather than hard-editing algorithms where possible.
+- If any secret keys or proprietary code are found, remove them and replace with placeholders and instructions on how to supply creds via environment variables. Add a `.env.example` file.
+- Where the code currently uses heavy LSTM training, document the training time, and add a short script to export a distilled/quantized version for inference.
+- Provide a concise "what changed" section in the repo root summarizing edits you made, files added, and key decisions.
+
+Communication expectations:
+- Provide a short PR-like summary of changes and rationale in `PROJECT_CHANGES.md` at repo root.
+- For any design decisions where multiple valid options exist, include a 2-3 line rationale and the tradeoffs in `PROJECT_CHANGES.md`.
+- If you cannot complete a deliverable because of missing credentials or external dependency, describe exact required inputs and sample placeholders so I can provide them.
+
+-- End of prompt --
